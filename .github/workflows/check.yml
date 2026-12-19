@@ -1,0 +1,40 @@
+# Ideolect · Securenetes | securenetes-packs | SPDX-License-Identifier: Apache-2.0 | (c) 2026 Mahammadali Palsaniya (Ideolect)
+name: check
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  mark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - name: every file carries the mark
+        run: bash tools/check-mark.sh
+
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          repository: Ideolect/Securenetes
+          ref: main
+          path: core
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5   # v7.1.0
+        with:
+          go-version-file: core/go.mod
+          cache: false
+      - name: build the core
+        run: cd core && CGO_ENABLED=0 GOTOOLCHAIN=local go build -trimpath -o "$RUNNER_TEMP/securenetes" ./cmd/securenetes
+      - name: adapter packs load through the core's catalogue gate
+        run: SECURENETES_SCANNERS="$PWD/adapters" "$RUNNER_TEMP/securenetes" catalogue
+      - name: intel packs load through the core
+        run: SECURENETES_CATALOG="$PWD/intel" "$RUNNER_TEMP/securenetes" intel --tools > /dev/null
