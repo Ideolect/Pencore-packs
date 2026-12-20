@@ -148,6 +148,13 @@ packs are data, not code). The tool an adapter runs can be written in anything, 
 container; the code that reads it is the core's, in Go. If a pack needs code (a new parser, a new target type), that
 change goes to the core first.
 
+From the founder's language table (the rows that touch this repository; Go is the binary):
+
+| Language | Where | Never |
+|---|---|---|
+| **YAML / KQL / SPL / EQL** | rules, packs, SIEM content | — |
+| **Go** | the binary, the `/v1` server, Enterprise, CI gates, the microVM tier | — |
+
 ## 🧪 Build and check (the same as CI)
 
 ```sh
