@@ -10,30 +10,13 @@
 [![Language: YAML only](https://img.shields.io/badge/language-YAML_only-0b7a65)](#-language-locked)
 [![Core](https://img.shields.io/badge/core-Ideolect%2FSecurenetes-07090a)](https://github.com/Ideolect/Securenetes)
 
-**[Why](#-why-this-repository-exists)** · **[Where it sits](#-where-it-sits-in-the-nine-repositories)** · **[Rules](#-what-makes-a-pack-elite)** · **[Build and check](#-build-and-check-the-same-as-ci)** · **[For agents](#-for-ai-agents-and-contributors)** · **[Status](#-status)**
+**[Where it sits](#-where-it-sits-in-the-nine-repositories)** · **[End state](#-end-state-from-the-master-roadmap)** · **[Master plan](#-every-task-the-master-roadmap-gives-this-repository)** · **[Why](#-why-this-repository-exists)** · **[Rules](#-what-makes-a-pack-elite)** · **[Build and check](#-build-and-check-the-same-as-ci)** · **[For agents](#-for-ai-agents-and-contributors)** · **[Status](#-status)**
 
 </div>
 
 > [!TIP]
 > **SOLUTION:** to teach Securenetes a new tool or technique, add one YAML file here. CI builds the core from `main`
 > and loads your file through the core's own gate. If the core refuses it, it does not merge.
-
-## 🎯 Why this repository exists
-
-Securenetes' rule is that **knowledge grows every day without code** (core `CLAUDE.md`, "The core", point 4). The core
-ships its built-in packs (on `main` today: 31 adapters in `securenetes catalogue`, 133 red-team tools mapped to
-ATT&CK in `securenetes intel --tools`); this repository carries the rest on its own release rhythm, so a tool
-published today can reach every install tomorrow, still behind every safety check the core enforces.
-
-```mermaid
-flowchart LR
-  P["securenetes-packs<br/>adapters/DOMAIN/*.yaml · intel/*.yaml"] -->|"SECURENETES_SCANNERS"| G1["core catalogue gate<br/>digest · licence · outcome · egress"]
-  P -->|"SECURENETES_CATALOG"| G2["core intel gate<br/>every tool and technique has a heal plan"]
-  G1 --> R["adapter runner<br/>(mirror only)"]
-  G2 --> I["intel layer<br/>ATT&CK → heal layers"]
-  R --> H["heal · jail · plan"]
-  I --> H
-```
 
 ## 🌐 Where it sits in the nine repositories
 
@@ -72,6 +55,66 @@ flowchart LR
 | [securenetes-guard](https://github.com/Ideolect/securenetes-guard) | browser data guard, local only | recognisers from the core (T72); policy over `/v1` (T05) |
 | [.github](https://github.com/Ideolect/.github) | org profile, security policy, templates | all repositories |
 | securenetes-enterprise · securenetes-ops · Ideolect-Starategy | internal: hosted server, deploy config, strategy | see the core's [`docs/REPOS.md`](https://github.com/Ideolect/Securenetes/blob/main/docs/REPOS.md) |
+
+## 🎯 End state (from the master roadmap)
+
+When the plan is done, **every piece of Securenetes knowledge ships here as a signed pack**: the core loads only
+packs Ideolect signed with Ed25519 (PACKS.2), domain adapter packs move here once the core catalogue passes about 50
+adapters (PACKS.1), and new ATT&CK technique packs land without a core release (PACKS.3). The adapters that A1 adds to
+the core (Prowler, kube-bench, Falco, MobSF, garak, osquery and more, each with a pinned digest, an allow-listed
+licence, a recorded run and a heal, jail or plan outcome) are the first to move. Language stays **YAML only**.
+
+## 📍 Every task the master roadmap gives this repository
+
+From the master roadmap v1.0 (2026-12-20), with each step's real state on `main`. Related core tasks that this repository depends on are listed with it.
+
+<!-- master:begin (generated from the master roadmap v1.0, 2026-12-20; regenerate, do not hand-edit) -->
+**2 task groups · 14 steps:** ✅ 2 done · 🟡 0 partly built · ⬜ 12 to do · ⏸️ 0 later · ❓ 0 proposed
+
+Legend: ✅ done on `main` · 🟡 partly built on `main` · ⬜ not started · ⏸️ later, needs the founder's yes first · ❓ proposed, needs the founder's yes. Nothing below 🟡 is shipped.
+
+#### Horizon 1 — MVP
+
+> A stranger installs Securenetes, points it at their own infrastructure, and watches it prove a real multi-step attack, heal it with signed evidence, and catch and contain a live attack on a real cluster; a 14-day Shadow Mode pilot shows a CISO what it caught and proved.
+
+<details><summary><b>1 task groups</b> · ✅ 2 · 🟡 0 · ⬜ 9 · ⏸️ 0 · ❓ 0</summary>
+
+| ID | Task | Status | Language (locked) | Steps |
+|---|---|---|---|---|
+| `A1` | The adapter pipeline for every domain: new target types, formats and domains in the scanner catalogue | Partial | Go | ✅ `A1.1` New target types in the catalogue, each with its own mount and network rule, all read-only toward the …<br>✅ `A1.2` New domains: cloud, identity, saas, runtime, network, data, mobile, ai, attack-agent, forensics, asm, iac, …<br>⬜ `A1.3` Output formats: OCSF and JSON field-maps (from the branch) as the default for new tools, plus SARIF; a …<br>⬜ `A1.4` Catalogue gate (extends Scanner.check): an entry fails to load without a pinned digest, a licence on an …<br>⬜ `A1.5` Capability page from the catalogue: securenetes catalogue (CLI) and a dashboard page list every adapter by …<br>⬜ `A1.AD1` Prowler adapter<br>⬜ `A1.AD2` kube-bench adapter<br>⬜ `A1.AD3` Falco adapter<br>⬜ `A1.AD4` MobSF adapter<br>⬜ `A1.AD5` garak adapter<br>⬜ `A1.AD6` osquery adapter |
+
+</details>
+
+#### Horizon 2 — Product for paying companies
+
+> Every common infrastructure a startup to a large company runs is covered with proof; the hosted plane is production-grade; data security reaches the depth of the leading data-security platforms, with exposures proven on the mirror instead of only listed.
+
+<details><summary><b>1 task groups</b> · ✅ 0 · 🟡 0 · ⬜ 3 · ⏸️ 0 · ❓ 0</summary>
+
+| ID | Task | Status | Language (locked) | Steps |
+|---|---|---|---|---|
+| `PACKS` | securenetes-packs | To do | YAML only | ⬜ `PACKS.1` Move first adapters out of core at ~50<br>⬜ `PACKS.2` Signed packs<br>⬜ `PACKS.3` First intel pack |
+
+</details>
+
+<!-- master:end -->
+
+## 🎯 Why this repository exists
+
+Securenetes' rule is that **knowledge grows every day without code** (core `CLAUDE.md`, "The core", point 4). The core
+ships its built-in packs (on `main` today: 31 adapters in `securenetes catalogue`, 133 red-team tools mapped to
+ATT&CK in `securenetes intel --tools`); this repository carries the rest on its own release rhythm, so a tool
+published today can reach every install tomorrow, still behind every safety check the core enforces.
+
+```mermaid
+flowchart LR
+  P["securenetes-packs<br/>adapters/DOMAIN/*.yaml · intel/*.yaml"] -->|"SECURENETES_SCANNERS"| G1["core catalogue gate<br/>digest · licence · outcome · egress"]
+  P -->|"SECURENETES_CATALOG"| G2["core intel gate<br/>every tool and technique has a heal plan"]
+  G1 --> R["adapter runner<br/>(mirror only)"]
+  G2 --> I["intel layer<br/>ATT&CK → heal layers"]
+  R --> H["heal · jail · plan"]
+  I --> H
+```
 
 ## 🏅 What makes a pack elite
 
