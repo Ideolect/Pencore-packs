@@ -1,0 +1,391 @@
+# Ideolect · Securenetes | securenetes-packs | SPDX-License-Identifier: Apache-2.0 | (c) 2026 Mahammadali Palsaniya (Ideolect)
+# Active Directory identity attack paths: Kerberos, AD CS, delegation, replication and Group Policy.
+# Every technique is checked against MITRE ATT&CK Enterprise v20.1.
+# Host persistence and local host controls are intentionally excluded for the Windows host pack.
+pack: active-directory
+domain: active-directory
+collector: PingCastle / ADRecon / BloodHound export import
+techniques:
+- id: T1558.001
+  name: Golden Ticket
+  tactic: Credential Access
+  approach: Forges a Kerberos ticket-granting ticket with the krbtgt key and uses it to impersonate any domain user.
+  detect: Windows Security events 4768 and 4769 with unusual ticket lifetimes, encryption or account histories
+- id: T1558.002
+  name: Silver Ticket
+  tactic: Credential Access
+  approach: Forges a service ticket with a computer or service-account key and accesses that service without contacting the
+    domain controller.
+  detect: 'Windows Security event 4769 and service logs: service tickets with abnormal lifetimes or no matching 4768'
+- id: T1558.004
+  name: AS-REP Roasting
+  tactic: Credential Access
+  approach: Requests AS-REP data for accounts that do not require Kerberos pre-authentication and cracks the response offline.
+  detect: Windows Security event 4768 for accounts with pre-authentication disabled, from unusual hosts
+- id: T1558.005
+  name: Ccache Files
+  tactic: Credential Access
+  approach: Steals Kerberos credential-cache files from Linux, Unix or Windows systems and reuses them as a domain identity.
+  detect: 'Endpoint and directory telemetry: ccache access followed by logons from an unexpected host'
+- id: T1550.003
+  name: Pass the Ticket
+  tactic: Lateral Movement
+  approach: Injects or reuses a stolen Kerberos ticket to authenticate to other domain services.
+  detect: Windows Security events 4768, 4769 and 4624 with ticket use from an unexpected host
+- id: T1207
+  name: Rogue Domain Controller
+  tactic: Defense Evasion
+  approach: Registers a rogue domain controller or uses replication rights to feed false directory data and credentials.
+  detect: Directory replication and DC registration events; new nTDSDSA objects and unexpected replication partners
+- id: T1003.003
+  name: NTDS
+  tactic: Credential Access
+  approach: Reads or copies the NTDS.dit directory database to extract domain password hashes and Kerberos keys.
+  detect: Windows Security events 4662 and 4656 on NTDS.dit; Volume Shadow Copy and unusual backup activity
+- id: T1484.001
+  name: Group Policy Modification
+  tactic: Privilege Escalation
+  approach: Changes a GPO that applies to privileged users or computers to execute code, weaken policy or add access.
+  detect: Windows Security events 5136 and 4662; Group Policy change auditing and version checks
+- id: T1482
+  name: Domain Trust Discovery
+  tactic: Discovery
+  approach: Enumerates domain and forest trusts to find paths into connected organizations and privileged domains.
+  detect: LDAP and directory-query logs; Windows Security events for trust enumeration
+- id: T1069.002
+  name: Domain Groups
+  tactic: Discovery
+  approach: Lists domain groups and memberships to locate administrators, service accounts and high-value targets.
+  detect: LDAP query logs and Windows Security group-enumeration events
+- id: T1018
+  name: Remote System Discovery
+  tactic: Discovery
+  approach: Enumerates domain computers, DNS records and network shares to map hosts for lateral movement.
+  detect: Directory, DNS and SMB logs showing broad host enumeration
+- id: T1078.002
+  name: Domain Accounts
+  tactic: Persistence
+  approach: Uses a legitimate domain account with excessive rights or a reused password for interactive or remote access.
+  detect: Windows Security events 4624, 4625 and 4672 across workstations, servers and domain controllers
+- id: T1136.002
+  name: Domain Account
+  tactic: Persistence
+  approach: Creates a domain user or computer account and adds it to groups that provide lasting access.
+  detect: Windows Security events 4720 and 4728/4732/4756 for account and group changes
+- id: T1556.006
+  name: Multi-Factor Authentication
+  tactic: Credential Access
+  approach: Changes MFA registration, a smart-card requirement or an authentication policy to weaken or bypass domain authentication.
+  detect: AD FS, Entra Connect and domain audit logs for MFA and authentication-policy changes
+- id: T1098
+  name: Account Manipulation
+  tactic: Privilege Escalation
+  approach: Changes group membership, delegation rights, service-principal names or certificate-mapping attributes on a domain
+    account.
+  detect: Windows Security events 4738, 4728, 4732, 4756 and 5136 for directory changes
+heal_tools:
+  AD tiering and Protected Users:
+    layer: identity
+    url: https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/implementing-least-privilege-administrative-models
+    note: separate control-plane, server and workstation administration; protect privileged accounts from delegation and weak
+      authentication
+  Kerberos hardening:
+    layer: identity
+    url: https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/best-practices-for-securing-active-directory
+    note: AES, strong service-account credentials, gMSA, ticket protections and removal of weak Kerberos settings
+  AD CS hardening:
+    layer: identity
+    url: https://learn.microsoft.com/en-us/windows-server/identity/ad-cs/active-directory-certificate-services-overview
+    note: review certificate templates, enrollment rights, manager approval and EKU/client-authentication exposure
+  AD delegation review:
+    layer: identity
+    url: https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/best-practices-for-securing-active-directory
+    note: remove unconstrained delegation and review constrained delegation and resource-based delegation paths
+  AD replication rights review:
+    layer: identity
+    url: https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/securing-domain-controllers-against-attack
+    note: limit replication, DC registration and NTDS access to the approved directory administration tier
+  GPO and directory auditing:
+    layer: identity
+    url: https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/audit-policy-recommendations
+    note: audit account management, directory-service changes, Kerberos activity and Group Policy changes
+  Microsoft Defender for Identity:
+    layer: identity
+    url: https://learn.microsoft.com/en-us/defender-for-identity/what-is
+    note: detects Kerberos abuse, replication abuse, forged tickets and suspicious directory activity
+  Windows Security event monitoring:
+    layer: host
+    url: https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/security-auditing-overview
+    note: central security-event collection for logon, account, directory-service and Kerberos events
+attack_tools:
+  Certipy:
+    tactic: Credential Access
+    techniques:
+    - T1649
+    - T1484.001
+    - T1558.004
+    - T1098
+    url: https://github.com/ly4k/Certipy
+  bloodyAD:
+    tactic: Privilege Escalation
+    techniques:
+    - T1098
+    - T1136.002
+    url: https://github.com/CravateRouge/bloodyAD
+  NetExec:
+    tactic: Lateral Movement
+    techniques:
+    - T1078.002
+    - T1069.002
+    - T1018
+    url: https://github.com/Pennyw0rth/NetExec
+  PKINITtools:
+    tactic: Credential Access
+    techniques:
+    - T1649
+    - T1558.005
+    - T1550.003
+    url: https://github.com/dirkjanm/PKINITtools
+  Group3r:
+    tactic: Discovery
+    techniques:
+    - T1069.002
+    - T1018
+    url: https://github.com/Group3r/Group3r
+  SharpGPOAbuse:
+    tactic: Privilege Escalation
+    techniques:
+    - T1484.001
+    url: https://github.com/FSecureLABS/SharpGPOAbuse
+heal:
+  T1558.001:
+  - - AD replication rights review
+    - prevent
+    - approval
+    - restrict replication and krbtgt handling; rotate krbtgt twice after a confirmed compromise
+  - - Kerberos hardening
+    - prevent
+    - approval
+    - use AES, short ticket lifetimes and protected service accounts
+  - - Microsoft Defender for Identity
+    - detect
+    - auto
+    - alert on forged ticket-granting tickets and abnormal Kerberos ticket use
+  - - Windows Security event monitoring
+    - detect
+    - auto
+    - alert on ticket lifetimes and encryption outside the domain baseline
+  T1558.002:
+  - - Kerberos hardening
+    - prevent
+    - approval
+    - use gMSA with long random passwords for services and AES-only service tickets
+  - - AD delegation review
+    - prevent
+    - approval
+    - remove unnecessary service delegation and constrain service-account rights
+  - - Microsoft Defender for Identity
+    - detect
+    - auto
+    - alert on service tickets that were not issued by a domain controller
+  - - Windows Security event monitoring
+    - detect
+    - auto
+    - correlate service-ticket events with missing ticket-granting events
+  T1558.004:
+  - - Kerberos hardening
+    - prevent
+    - approval
+    - require Kerberos pre-authentication and use long random passwords for exceptions
+  - - AD tiering and Protected Users
+    - prevent
+    - approval
+    - keep privileged accounts out of pre-authentication-disabled configurations
+  - - Microsoft Defender for Identity
+    - detect
+    - auto
+    - alert on AS-REP roasting against accounts without pre-authentication
+  - - Windows Security event monitoring
+    - detect
+    - auto
+    - alert on event 4768 for pre-authentication-disabled accounts
+  T1558.005:
+  - - AD tiering and Protected Users
+    - prevent
+    - approval
+    - keep privileged tickets off shared workstations and use separate admin accounts
+  - - Kerberos hardening
+    - prevent
+    - approval
+    - shorten ticket lifetimes and restrict delegation of sensitive accounts
+  - - Microsoft Defender for Identity
+    - detect
+    - auto
+    - alert on ticket reuse from a different host or network
+  - - Windows Security event monitoring
+    - detect
+    - auto
+    - correlate ticket use with endpoint and logon events
+  T1550.003:
+  - - AD tiering and Protected Users
+    - prevent
+    - approval
+    - mark privileged accounts sensitive and not delegable; isolate admin workstations
+  - - Kerberos hardening
+    - prevent
+    - approval
+    - require AES and restrict ticket delegation to approved services
+  - - Microsoft Defender for Identity
+    - detect
+    - auto
+    - alert on pass-the-ticket lateral movement
+  - - Windows Security event monitoring
+    - detect
+    - auto
+    - alert on ticket use from unexpected hosts
+  T1207:
+  - - AD replication rights review
+    - prevent
+    - approval
+    - allow replication only from approved domain controllers and block DC registration by non-tier-0 admins
+  - - GPO and directory auditing
+    - detect
+    - auto
+    - alert on new replication partners and nTDSDSA objects
+  - - Microsoft Defender for Identity
+    - detect
+    - auto
+    - alert on rogue domain-controller and replication activity
+  T1003.003:
+  - - AD replication rights review
+    - prevent
+    - approval
+    - restrict NTDS.dit, backup and volume-shadow access to the directory administration tier
+  - - AD tiering and Protected Users
+    - prevent
+    - approval
+    - keep domain-admin credentials off member servers and workstations
+  - - Microsoft Defender for Identity
+    - detect
+    - auto
+    - alert on NTDS.dit access and directory-database extraction
+  - - Windows Security event monitoring
+    - detect
+    - auto
+    - alert on object access and shadow-copy operations on NTDS.dit
+  T1484.001:
+  - - GPO and directory auditing
+    - prevent
+    - approval
+    - restrict GPO create, link and edit rights; require review for policies affecting privileged systems
+  - - AD tiering and Protected Users
+    - prevent
+    - approval
+    - keep workstation and server GPO administration separate from domain administration
+  - - Microsoft Defender for Identity
+    - detect
+    - auto
+    - alert on suspicious Group Policy modification
+  - - Windows Security event monitoring
+    - detect
+    - auto
+    - alert on directory-service and GPO changes
+  T1482:
+  - - AD delegation review
+    - prevent
+    - approval
+    - review trust direction, SID filtering and authentication paths across forests
+  - - GPO and directory auditing
+    - detect
+    - auto
+    - record trust enumeration and directory queries
+  - - Microsoft Defender for Identity
+    - detect
+    - auto
+    - alert on unusual trust discovery
+  T1069.002:
+  - - AD tiering and Protected Users
+    - prevent
+    - approval
+    - reduce privileged group membership and remove unnecessary read access
+  - - GPO and directory auditing
+    - detect
+    - auto
+    - alert on broad group and member enumeration
+  - - Microsoft Defender for Identity
+    - detect
+    - auto
+    - alert on reconnaissance of privileged groups
+  T1018:
+  - - AD delegation review
+    - prevent
+    - approval
+    - restrict unnecessary directory, DNS and share visibility between tiers
+  - - Windows Security event monitoring
+    - detect
+    - auto
+    - alert on broad computer, DNS and share enumeration
+  - - Microsoft Defender for Identity
+    - detect
+    - auto
+    - alert on network and directory reconnaissance
+  T1078.002:
+  - - AD tiering and Protected Users
+    - prevent
+    - approval
+    - use separate admin accounts, unique passwords and Protected Users for privileged access
+  - - Kerberos hardening
+    - prevent
+    - approval
+    - require MFA at the access gateway and AES for domain authentication
+  - - Microsoft Defender for Identity
+    - detect
+    - auto
+    - alert on abnormal domain-account logons and privilege use
+  - - Windows Security event monitoring
+    - detect
+    - auto
+    - correlate logon type, source host and privileged group use
+  T1136.002:
+  - - AD tiering and Protected Users
+    - prevent
+    - approval
+    - restrict account and group creation to the approved identity-management process
+  - - GPO and directory auditing
+    - detect
+    - auto
+    - alert on account creation and privileged group additions
+  - - Microsoft Defender for Identity
+    - detect
+    - auto
+    - alert on new accounts that quickly receive privileged rights
+  T1556.006:
+  - - AD tiering and Protected Users
+    - prevent
+    - approval
+    - restrict MFA and smart-card policy changes to the identity administration tier
+  - - GPO and directory auditing
+    - detect
+    - auto
+    - alert on authentication-policy and MFA registration changes
+  - - Microsoft Defender for Identity
+    - detect
+    - auto
+    - alert on attempts to weaken authentication controls
+  T1098:
+  - - AD delegation review
+    - prevent
+    - approval
+    - remove unsafe delegation and review account attribute changes that grant privilege
+  - - AD CS hardening
+    - prevent
+    - approval
+    - restrict certificate enrollment and template changes on accounts and computers
+  - - GPO and directory auditing
+    - detect
+    - auto
+    - alert on group membership, delegation and certificate-mapping changes
+  - - Microsoft Defender for Identity
+    - detect
+    - auto
+    - alert on privilege-granting account modifications

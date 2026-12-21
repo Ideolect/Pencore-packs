@@ -1,0 +1,342 @@
+# Ideolect · Securenetes | securenetes-packs | SPDX-License-Identifier: Apache-2.0 | (c) 2026 Mahammadali Palsaniya (Ideolect)
+# Identity-provider and SaaS attack paths for Entra ID, Okta, Google Workspace, Microsoft 365 and GitHub.
+# Every technique is checked against MITRE ATT&CK Enterprise v20.1. Detection waits for the identity collector.
+pack: identity-saas
+domain: identity-saas
+collector: the SaaS and identity collector (core N5)
+techniques:
+- id: T1556.009
+  name: Conditional Access Policies
+  tactic: Credential Access
+  approach: Changes or excludes a Conditional Access policy to let stolen sessions bypass MFA or device requirements.
+  detect: 'Microsoft Entra audit logs: policy updates, named-location changes and new exclusions'
+- id: T1556.007
+  name: Hybrid Identity
+  tactic: Credential Access
+  approach: Abuses synchronization and federation between on-premises identity and the cloud to mint trusted cloud access.
+  detect: Entra Connect and AD FS audit logs; Entra sign-ins using federated identities
+- id: T1484.002
+  name: Trust Modification
+  tactic: Privilege Escalation
+  approach: Adds a federated domain, external identity provider or cross-tenant trust so attacker-controlled identities are
+    accepted.
+  detect: 'Microsoft Entra audit logs: domain federation and cross-tenant access setting changes'
+- id: T1098.005
+  name: Device Registration
+  tactic: Persistence
+  approach: Registers a rogue device or joins it to the directory, then uses device trust to satisfy access policy.
+  detect: 'Microsoft Entra audit logs: device registration and join events from unusual users or networks'
+- id: T1606.001
+  name: Web Cookies
+  tactic: Credential Access
+  approach: Steals a browser session cookie and replays it to enter SaaS applications without a fresh login.
+  detect: 'SaaS sign-in logs: token reuse, impossible travel and sessions from unfamiliar devices'
+- id: T1539
+  name: Steal Web Session Cookie
+  tactic: Credential Access
+  approach: Takes session cookies from a browser, proxy or malware-controlled endpoint for replay against SaaS.
+  detect: Endpoint and browser telemetry; SaaS sign-in logs showing token use from a new host
+- id: T1550.004
+  name: Web Session Cookie
+  tactic: Lateral Movement
+  approach: Replays a stolen web cookie across Microsoft 365, Google Workspace, Okta or GitHub sessions.
+  detect: 'SaaS sign-in logs: session and token anomalies across applications'
+- id: T1621
+  name: Multi-Factor Authentication Request Generation
+  tactic: Credential Access
+  approach: Floods a user with push approvals until one is accepted, then takes over the SaaS account.
+  detect: 'Okta, Entra or Google sign-in logs: repeated MFA prompts and denials followed by success'
+- id: T1111
+  name: Multi-Factor Authentication Interception
+  tactic: Credential Access
+  approach: Uses a reverse proxy, malicious app or compromised device to capture an MFA response and session token.
+  detect: Identity-provider sign-in and risk logs; Defender for Cloud Apps session anomalies
+- id: T1136.003
+  name: Cloud Account
+  tactic: Persistence
+  approach: Creates or invites an account in the tenant and assigns roles or group memberships for later access.
+  detect: 'Entra, Okta and Google Workspace admin audit logs: account and group changes'
+- id: T1087.004
+  name: Cloud Account
+  tactic: Discovery
+  approach: Lists cloud users, service principals and application identities to find privileged accounts.
+  detect: Microsoft Graph, Okta System Log and Google Admin SDK audit activity
+- id: T1069.003
+  name: Cloud Groups
+  tactic: Discovery
+  approach: Enumerates groups, roles and application assignments to locate privileged SaaS paths.
+  detect: 'Identity-provider admin logs: bulk group, role and member reads'
+- id: T1110.003
+  name: Password Spraying
+  tactic: Credential Access
+  approach: Tries a few common passwords across many cloud accounts to avoid per-account lockout.
+  detect: 'Entra, Okta and Google login logs: many accounts failing from one source'
+- id: T1213.003
+  name: Code Repositories
+  tactic: Collection
+  approach: Clones private GitHub or GitLab repositories and reads source, history, issues and Actions artifacts.
+  detect: 'GitHub audit log: clone, archive, repository and Actions artifact access'
+heal_tools:
+  Microsoft Entra Conditional Access:
+    layer: identity
+    url: https://learn.microsoft.com/en-us/entra/identity/conditional-access/overview
+    note: phishing-resistant MFA, device trust, token protection and session restrictions
+  Microsoft Entra ID Protection:
+    layer: identity
+    url: https://learn.microsoft.com/en-us/entra/id-protection/overview-identity-protection
+    note: risk detections and risk-based sign-in and user policies
+  Microsoft Entra access reviews:
+    layer: identity
+    url: https://learn.microsoft.com/en-us/entra/id-governance/access-reviews-overview
+    note: periodic review of privileged roles, group membership, guests and application access
+  Okta sign-on and authenticator policies:
+    layer: identity
+    url: https://help.okta.com/oie/en-us/content/topics/identity-engine/policies/about-okta-sign-on-policies.htm
+    note: phishing-resistant authenticators, session rules and access conditions
+  Google Workspace context-aware access:
+    layer: identity
+    url: https://support.google.com/a/answer/9275380
+    note: access levels based on user, device, location and session attributes
+  GitHub organization security:
+    layer: identity
+    url: https://docs.github.com/en/organizations/keeping-your-organization-secure
+    note: SSO, 2FA, repository roles, audit log, secret scanning and Actions controls
+  Microsoft Defender for Cloud Apps:
+    layer: saas
+    url: https://learn.microsoft.com/en-us/defender-cloud-apps/what-is-defender-for-cloud-apps
+    note: SaaS session monitoring, anomaly detection and approved application controls
+  SaaS audit log monitoring:
+    layer: saas
+    url: https://learn.microsoft.com/en-us/purview/audit-solutions-overview
+    note: central audit search across Microsoft 365, identity, endpoint and cloud app activity
+attack_tools:
+  ROADtools:
+    tactic: Discovery
+    techniques:
+    - T1087.004
+    - T1069.003
+    url: https://github.com/dirkjanm/ROADtools
+  AADInternals:
+    tactic: Credential Access
+    techniques:
+    - T1556.007
+    - T1484.002
+    - T1606.001
+    - T1136.003
+    url: https://github.com/Gerenios/AADInternals
+  o365spray:
+    tactic: Credential Access
+    techniques:
+    - T1110.003
+    url: https://github.com/0xZDH/o365spray
+  TokenTactics:
+    tactic: Credential Access
+    techniques:
+    - T1539
+    - T1550.004
+    url: https://github.com/rvrsh3ll/TokenTactics
+  git-hound:
+    tactic: Credential Access
+    techniques:
+    - T1213.003
+    url: https://github.com/tillson/git-hound
+  gato:
+    tactic: Discovery
+    techniques:
+    - T1213.003
+    url: https://github.com/praetorian-inc/gato
+  AzureHound:
+    tactic: Discovery
+    techniques:
+    - T1087.004
+    - T1069.003
+    url: https://github.com/BloodHoundAD/AzureHound
+  MFASweep:
+    tactic: Credential Access
+    techniques:
+    - T1621
+    - T1078.004
+    url: https://github.com/dafthack/MFASweep
+heal:
+  T1556.009:
+  - - Microsoft Entra Conditional Access
+    - prevent
+    - approval
+    - protect policy changes with PIM and exclude no user from phishing-resistant MFA
+  - - Microsoft Entra ID Protection
+    - detect
+    - auto
+    - alert on sign-ins that no longer satisfy the expected controls
+  - - SaaS audit log monitoring
+    - detect
+    - auto
+    - alert on Conditional Access edits and new exclusions
+  T1556.007:
+  - - Microsoft Entra Conditional Access
+    - prevent
+    - approval
+    - apply strong authentication and compliant-device requirements to federated users
+  - - Microsoft Entra ID Protection
+    - detect
+    - auto
+    - alert on risky federated sign-ins and token anomalies
+  - - SaaS audit log monitoring
+    - detect
+    - auto
+    - alert on federation and synchronization-account changes
+  T1484.002:
+  - - Microsoft Entra access reviews
+    - prevent
+    - approval
+    - restrict cross-tenant and federation changes to a reviewed administrator role
+  - - Microsoft Entra ID Protection
+    - detect
+    - auto
+    - alert on new federated domain or identity-provider trust
+  - - SaaS audit log monitoring
+    - detect
+    - auto
+    - record trust, domain and tenant-policy changes
+  T1098.005:
+  - - Microsoft Entra Conditional Access
+    - prevent
+    - approval
+    - require compliant or approved devices and block unknown device registration
+  - - Microsoft Entra ID Protection
+    - detect
+    - auto
+    - alert on device registration followed by privileged sign-in
+  - - SaaS audit log monitoring
+    - detect
+    - auto
+    - alert on device join and registration from unusual sources
+  T1606.001:
+  - - Microsoft Entra Conditional Access
+    - prevent
+    - approval
+    - use token protection, compliant devices and short sessions for sensitive apps
+  - - Microsoft Defender for Cloud Apps
+    - detect
+    - auto
+    - alert on session-cookie replay from a different device or network
+  - - SaaS audit log monitoring
+    - detect
+    - auto
+    - record token and session anomalies
+  T1539:
+  - - Microsoft Entra Conditional Access
+    - prevent
+    - approval
+    - use token protection and compliant devices so exported cookies are not enough
+  - - Microsoft Defender for Cloud Apps
+    - detect
+    - auto
+    - alert on impossible travel and unfamiliar user agents
+  - - SaaS audit log monitoring
+    - detect
+    - auto
+    - alert on session reuse after endpoint risk signals
+  T1550.004:
+  - - Microsoft Entra Conditional Access
+    - prevent
+    - approval
+    - bind sessions to compliant devices and approved locations
+  - - Microsoft Defender for Cloud Apps
+    - detect
+    - auto
+    - alert on one session appearing from multiple networks
+  - - SaaS audit log monitoring
+    - detect
+    - auto
+    - record session replay and token-use anomalies
+  T1621:
+  - - Okta sign-on and authenticator policies
+    - prevent
+    - approval
+    - require number matching and phishing-resistant authenticators
+  - - Microsoft Entra ID Protection
+    - detect
+    - auto
+    - alert on MFA fatigue patterns and anomalous successful prompts
+  - - SaaS audit log monitoring
+    - detect
+    - auto
+    - correlate repeated denials with the eventual approval
+  T1111:
+  - - Okta sign-on and authenticator policies
+    - prevent
+    - approval
+    - require FIDO2 or certificate authentication for administrators
+  - - Microsoft Entra ID Protection
+    - detect
+    - auto
+    - alert on adversary-in-the-middle session indicators
+  - - Microsoft Defender for Cloud Apps
+    - detect
+    - auto
+    - alert on sessions that change network or device after authentication
+  T1136.003:
+  - - Microsoft Entra access reviews
+    - prevent
+    - approval
+    - require approval for guests and review all privileged role assignments
+  - - SaaS audit log monitoring
+    - detect
+    - auto
+    - alert on new accounts and group or role additions
+  - - Microsoft Defender for Cloud Apps
+    - detect
+    - auto
+    - alert on activity from newly created or invited identities
+  T1087.004:
+  - - Microsoft Entra access reviews
+    - prevent
+    - approval
+    - remove unnecessary directory-read permissions from users and apps
+  - - SaaS audit log monitoring
+    - detect
+    - auto
+    - alert on bulk directory reads
+  - - Microsoft Defender for Cloud Apps
+    - detect
+    - auto
+    - correlate enumeration with privilege changes
+  T1069.003:
+  - - Microsoft Entra access reviews
+    - prevent
+    - approval
+    - limit group and role visibility to least-privilege administration roles
+  - - SaaS audit log monitoring
+    - detect
+    - auto
+    - alert on bulk group and role enumeration
+  - - Microsoft Defender for Cloud Apps
+    - detect
+    - auto
+    - correlate group reads with subsequent access changes
+  T1110.003:
+  - - Microsoft Entra Conditional Access
+    - prevent
+    - approval
+    - block legacy authentication and require MFA with smart lockout
+  - - Okta sign-on and authenticator policies
+    - prevent
+    - approval
+    - use rate limits, breached-password protection and MFA
+  - - SaaS audit log monitoring
+    - detect
+    - auto
+    - alert when one source fails authentication for many accounts
+  T1213.003:
+  - - GitHub organization security
+    - prevent
+    - approval
+    - enforce SSO and 2FA, use least-privilege teams and protect sensitive repositories
+  - - SaaS audit log monitoring
+    - detect
+    - auto
+    - alert on bulk clone, archive and repository permission changes
+  - - Microsoft Defender for Cloud Apps
+    - detect
+    - auto
+    - correlate unusual repository access with identity risk

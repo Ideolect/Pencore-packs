@@ -1,0 +1,434 @@
+# Ideolect · Securenetes | securenetes-packs | SPDX-License-Identifier: Apache-2.0 | (c) 2026 Mahammadali Palsaniya (Ideolect)
+# Ransomware-style impact: collection and staging, exfiltration before encryption, service stop,
+# recovery inhibition and destructive impact. Every technique is checked against ATT&CK Enterprise v20.1.
+pack: impact-ransomware
+domain: impact-ransomware
+collector: the host, backup and network collectors (endpoint telemetry plus backup-job and flow logs)
+techniques:
+- id: T1486
+  name: Data Encrypted for Impact
+  tactic: Impact
+  approach: Encrypts files, databases or shared drives and leaves a ransom note, making business data unavailable.
+  detect: 'EDR and file-integrity telemetry: rapid rename/write bursts, new extensions and ransom-note creation'
+- id: T1490
+  name: Inhibit System Recovery
+  tactic: Impact
+  approach: Deletes shadow copies, backup catalogs or recovery configuration so the company cannot restore after encryption.
+  detect: Windows Security and EDR command-line logs for vssadmin, wbadmin, bcdedit and backup-deletion operations
+- id: T1489
+  name: Service Stop
+  tactic: Impact
+  approach: Stops databases, backup agents, security services and business applications before encryption or deletion.
+  detect: Windows System/Security events 7036 and 4689; Linux systemd and service-manager logs
+- id: T1561.001
+  name: Disk Content Wipe
+  tactic: Impact
+  approach: Overwrites files or disk content to destroy data and obstruct recovery.
+  detect: 'EDR and file-integrity telemetry: raw disk writes and mass file overwrite operations'
+- id: T1561.002
+  name: Disk Structure Wipe
+  tactic: Impact
+  approach: Damages partition tables or boot structures so systems cannot start and disks cannot be read normally.
+  detect: 'EDR telemetry: writes to physical drives, boot sectors and partition tables'
+- id: T1565.001
+  name: Stored Data Manipulation
+  tactic: Impact
+  approach: Changes stored records, backups or business data before or instead of encryption to undermine trust and recovery.
+  detect: Database, file-integrity and backup-consistency audit logs
+- id: T1041
+  name: Exfiltration Over C2 Channel
+  tactic: Exfiltration
+  approach: Sends collected company data over the command-and-control channel already used to control the intrusion.
+  detect: 'Network flow, proxy and EDR telemetry: long-lived sessions with unusual upload volume'
+- id: T1567.002
+  name: Exfiltration to Cloud Storage
+  tactic: Exfiltration
+  approach: Uploads archives and stolen files to attacker-controlled cloud storage or file-sharing accounts.
+  detect: Proxy, DNS, cloud-access and endpoint logs for unusual storage destinations and upload volume
+- id: T1560
+  name: Archive Collected Data
+  tactic: Collection
+  approach: Collects and compresses documents, mail, database exports and source files before exfiltration.
+  detect: EDR command-line and file telemetry for archive creation over large or sensitive directories
+- id: T1560.001
+  name: Archive via Utility
+  tactic: Collection
+  approach: Uses a file-archiving utility to stage stolen data in compressed or encrypted archives.
+  detect: EDR process and command-line logs for archive utilities and their output paths
+- id: T1074
+  name: Data Staged
+  tactic: Collection
+  approach: Gathers stolen data in a central local or remote location before moving it out of the company.
+  detect: 'File and network telemetry: unusual accumulation of sensitive files in a staging directory'
+- id: T1074.001
+  name: Local Data Staging
+  tactic: Collection
+  approach: Copies files to a local folder on the compromised host before compression or exfiltration.
+  detect: 'EDR file telemetry: mass copies into temporary or newly created staging folders'
+- id: T1074.002
+  name: Remote Data Staging
+  tactic: Collection
+  approach: Copies files from several systems to a network share or another remote host before exfiltration.
+  detect: 'SMB and file-server logs: unusual writes and reads across many hosts and shares'
+- id: T1119
+  name: Automated Collection
+  tactic: Collection
+  approach: Runs scripts or tools that automatically find, filter and collect documents and other target data.
+  detect: 'EDR script and process telemetry: recursive searches and bulk reads of sensitive file types'
+- id: T1105
+  name: Ingress Tool Transfer
+  tactic: Command and Control
+  approach: Downloads additional tools, scripts or ransomware payloads onto a compromised system.
+  detect: EDR file/process events and proxy logs for new executables or scripts fetched from unusual locations
+- id: T1071.001
+  name: Web Protocols
+  tactic: Command and Control
+  approach: Uses HTTP or HTTPS for command-and-control traffic so it blends with ordinary web traffic.
+  detect: 'Proxy and DNS logs: periodic beacons, rare domains and unusual user agents'
+- id: T1573
+  name: Encrypted Channel
+  tactic: Command and Control
+  approach: Encrypts command-and-control traffic to hide commands and exfiltration from content inspection.
+  detect: 'Network metadata: long-lived encrypted sessions to rare destinations and abnormal byte ratios'
+heal_tools:
+  Microsoft Defender for Endpoint:
+    layer: endpoint
+    url: https://learn.microsoft.com/en-us/defender-endpoint/microsoft-defender-endpoint
+    note: EDR, attack-surface reduction, controlled folder access and approved host isolation
+  Privileged access workstations:
+    layer: identity
+    url: https://learn.microsoft.com/en-us/security/privileged-access-workstations/overview
+    note: separate privileged administration from everyday endpoints and reduce credential and service-control exposure
+  AWS Backup:
+    layer: cloud
+    url: https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html
+    note: central backup policies, Vault Lock and recovery points for AWS workloads
+  Azure Backup:
+    layer: cloud
+    url: https://learn.microsoft.com/en-us/azure/backup/backup-overview
+    note: isolated recovery points, soft delete, immutable vaults and restore workflows
+  Google Cloud Backup and DR:
+    layer: cloud
+    url: https://cloud.google.com/backup-disaster-recovery/docs/concepts/backup-dr
+    note: protected backup, retention and recovery for cloud and hybrid workloads
+  Veeam immutable backups:
+    layer: backup
+    url: https://helpcenter.veeam.com/docs/backup/vsphere/immutability.html?ver=120
+    note: immutable backup repositories that cannot be changed or deleted during the retention window
+  CISA ransomware response:
+    layer: process
+    url: https://www.cisa.gov/stopransomware/ransomware-guide
+    note: incident response, recovery, backup protection and evidence-preservation guidance
+  Velociraptor:
+    layer: endpoint
+    url: https://docs.velociraptor.app/
+    note: endpoint visibility, evidence collection and approved response actions
+attack_tools:
+  7-Zip:
+    tactic: Collection
+    techniques:
+    - T1560.001
+    url: https://github.com/ip7z/7zip
+  Rclone:
+    tactic: Exfiltration
+    techniques:
+    - T1567.002
+    - T1041
+    url: https://github.com/rclone/rclone
+  MEGAsync:
+    tactic: Exfiltration
+    techniques:
+    - T1567.002
+    url: https://github.com/meganz/MEGAsync
+  WinSCP:
+    tactic: Exfiltration
+    techniques:
+    - T1041
+    url: https://github.com/winscp/winscp
+  restic:
+    tactic: Exfiltration
+    techniques:
+    - T1560.001
+    - T1567.002
+    url: https://github.com/restic/restic
+  Sliver:
+    tactic: Command and Control
+    techniques:
+    - T1071.001
+    - T1573
+    - T1105
+    url: https://github.com/BishopFox/sliver
+  Mythic:
+    tactic: Command and Control
+    techniques:
+    - T1071.001
+    - T1573
+    - T1105
+    url: https://github.com/its-a-feature/Mythic
+  Ransomware simulator:
+    tactic: Impact
+    techniques:
+    - T1486
+    url: https://github.com/NextronSystems/ransomware-simulator
+heal:
+  T1486:
+  - - Microsoft Defender for Endpoint
+    - prevent
+    - approval
+    - enable controlled folder access, attack-surface reduction and ransomware behaviour blocking
+  - - Network segmentation (VLAN)
+    - prevent
+    - approval
+    - separate user shares, backup networks and critical systems to limit encryption spread
+  - - File integrity monitoring
+    - detect
+    - auto
+    - alert on rapid write/rename bursts and ransom-note creation
+  - - Microsoft Defender for Endpoint
+    - respond
+    - approval
+    - isolate the affected host and stop the encrypting process
+  - - Veeam immutable backups
+    - respond
+    - approval
+    - restore encrypted data from an immutable recovery point after containment
+  T1490:
+  - - Privileged access workstations
+    - prevent
+    - approval
+    - restrict backup, shadow-copy and recovery administration to the recovery tier
+  - - Azure Backup
+    - prevent
+    - approval
+    - enable soft delete, immutable vaults and multi-user authorization for recovery changes
+  - - AWS Backup
+    - prevent
+    - approval
+    - protect backup vaults with Vault Lock and separate backup administration
+  - - Google Cloud Backup and DR
+    - prevent
+    - approval
+    - protect backup vaults, retention and recovery permissions
+  - - Wazuh
+    - detect
+    - auto
+    - alert on shadow-copy, backup-catalog and recovery-configuration deletion
+  - - CISA ransomware response
+    - respond
+    - approval
+    - preserve evidence and invoke the approved recovery runbook
+  T1489:
+  - - Privileged access workstations
+    - prevent
+    - approval
+    - restrict service-control rights on critical systems
+  - - Microsoft Defender for Endpoint
+    - prevent
+    - approval
+    - protect security and backup services with tamper protection
+  - - Wazuh
+    - detect
+    - auto
+    - alert on stops of backup, database, security and business services
+  - - Microsoft Defender for Endpoint
+    - respond
+    - approval
+    - isolate the host and restart only approved services after investigation
+  T1561.001:
+  - - Microsoft Defender for Endpoint
+    - prevent
+    - approval
+    - block raw-disk and mass-overwrite behaviour with EDR prevention policies
+  - - Privileged access workstations
+    - prevent
+    - approval
+    - remove routine local administrator and disk-write rights
+  - - File integrity monitoring
+    - detect
+    - auto
+    - alert on mass file overwrite and raw-disk access
+  - - Veeam immutable backups
+    - respond
+    - approval
+    - restore wiped content from the approved recovery point
+  T1561.002:
+  - - Microsoft Defender for Endpoint
+    - prevent
+    - approval
+    - block writes to boot sectors, partition tables and physical drives
+  - - Privileged access workstations
+    - prevent
+    - approval
+    - restrict boot and disk administration to the recovery tier
+  - - Wazuh
+    - detect
+    - auto
+    - alert on physical-drive and boot-structure writes
+  - - CISA ransomware response
+    - respond
+    - approval
+    - boot the approved recovery environment and restore disk structures
+  T1565.001:
+  - - Microsoft Defender for Endpoint
+    - prevent
+    - approval
+    - protect critical application and database files with controlled access
+  - - File integrity monitoring
+    - detect
+    - auto
+    - alert on unauthorized changes to stored records and backup files
+  - - Veeam immutable backups
+    - prevent
+    - approval
+    - keep immutable, checksum-verified copies for comparison and recovery
+  - - Veeam immutable backups
+    - respond
+    - approval
+    - restore the verified copy after the owner approves the recovery point
+  T1041:
+  - - Network segmentation (VLAN)
+    - prevent
+    - approval
+    - restrict egress from critical segments to approved destinations
+  - - Wazuh
+    - detect
+    - auto
+    - alert on long-lived command-and-control sessions with high upload volume
+  - - Microsoft Defender for Endpoint
+    - respond
+    - approval
+    - isolate the host and block the command-and-control destination
+  T1567.002:
+  - - Network segmentation (VLAN)
+    - prevent
+    - approval
+    - allow cloud storage only to approved tenants and accounts
+  - - Wazuh
+    - detect
+    - auto
+    - alert on unusual cloud-storage destinations and upload volume
+  - - Microsoft Defender for Endpoint
+    - respond
+    - approval
+    - isolate the uploading host and disable its active sessions
+  - - CISA ransomware response
+    - respond
+    - approval
+    - preserve transfer evidence and begin the approved exfiltration response
+  T1560:
+  - - Microsoft Defender for Endpoint
+    - prevent
+    - approval
+    - restrict unapproved archive and scripting activity on sensitive shares
+  - - File integrity monitoring
+    - detect
+    - auto
+    - alert on archive creation over large sensitive directories
+  - - Microsoft Defender for Endpoint
+    - respond
+    - approval
+    - isolate the host and remove the staged archive after approval
+  T1560.001:
+  - - Microsoft Defender for Endpoint
+    - prevent
+    - approval
+    - block archive utilities from collecting sensitive directories outside approved jobs
+  - - Wazuh
+    - detect
+    - auto
+    - alert on archive-utility command lines and output paths
+  - - Microsoft Defender for Endpoint
+    - respond
+    - approval
+    - isolate the host and preserve the archive as evidence
+  T1074:
+  - - Microsoft Defender for Endpoint
+    - prevent
+    - approval
+    - restrict bulk copies into temporary and newly created staging folders
+  - - File integrity monitoring
+    - detect
+    - auto
+    - alert on accumulation of sensitive files in a staging directory
+  - - Microsoft Defender for Endpoint
+    - respond
+    - approval
+    - isolate the host and preserve the staged data for investigation
+  T1074.001:
+  - - Microsoft Defender for Endpoint
+    - prevent
+    - approval
+    - block suspicious local mass-copy behaviour on sensitive systems
+  - - File integrity monitoring
+    - detect
+    - auto
+    - alert on mass copies into local staging folders
+  - - Microsoft Defender for Endpoint
+    - respond
+    - approval
+    - isolate the host and suspend the collecting process
+  T1074.002:
+  - - Network segmentation (VLAN)
+    - prevent
+    - approval
+    - restrict SMB write access between user segments and shared staging systems
+  - - Wazuh
+    - detect
+    - auto
+    - alert on unusual cross-host share writes and reads
+  - - Microsoft Defender for Endpoint
+    - respond
+    - approval
+    - isolate the source host and disable its share sessions
+  T1119:
+  - - Microsoft Defender for Endpoint
+    - prevent
+    - approval
+    - block unapproved scripts that recursively read sensitive file types
+  - - Wazuh
+    - detect
+    - auto
+    - alert on recursive searches and bulk reads by scripts
+  - - Velociraptor
+    - respond
+    - approval
+    - collect the script, process tree and accessed-file evidence from the host
+  T1105:
+  - - Microsoft Defender for Endpoint
+    - prevent
+    - approval
+    - block execution of newly downloaded tools and scripts from untrusted locations
+  - - Wazuh
+    - detect
+    - auto
+    - alert on new executables or scripts downloaded from unusual destinations
+  - - Microsoft Defender for Endpoint
+    - respond
+    - approval
+    - isolate the host and quarantine the transferred payload
+  T1071.001:
+  - - Network segmentation (VLAN)
+    - prevent
+    - approval
+    - send outbound web traffic through an authenticated proxy and approved destinations
+  - - Wazuh
+    - detect
+    - auto
+    - alert on periodic beacons and rare web destinations
+  - - Microsoft Defender for Endpoint
+    - respond
+    - approval
+    - isolate the host and block the command-and-control domain
+  T1573:
+  - - Network segmentation (VLAN)
+    - prevent
+    - approval
+    - restrict direct encrypted egress and require approved proxy paths
+  - - Wazuh
+    - detect
+    - auto
+    - alert on long-lived encrypted sessions to rare destinations
+  - - Microsoft Defender for Endpoint
+    - respond
+    - approval
+    - isolate the host and block the encrypted-channel destination

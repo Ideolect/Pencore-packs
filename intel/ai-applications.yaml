@@ -1,0 +1,292 @@
+# Ideolect · Securenetes | securenetes-packs | SPDX-License-Identifier: Apache-2.0 | (c) 2026 Mahammadali Palsaniya (Ideolect)
+pack: ai-applications
+domain: ai-applications
+collector: the AI application and model-gateway collector (application audit logs, prompt/response security logs, SaaS identity
+  logs)
+techniques:
+- id: T1059
+  name: Command and Scripting Interpreter
+  tactic: Execution
+  approach: Uses a prompt, agent tool or generated response to invoke an operating-system or application command interpreter.
+  detect: Agent tool-call logs and EDR process trees spawned by the AI application runtime
+- id: T1059.006
+  name: Python
+  tactic: Execution
+  approach: Causes an AI application or agent to generate or execute Python code against local files, packages or services.
+  detect: 'Python runtime, agent tool-call and EDR telemetry: new processes, imports and outbound connections'
+- id: T1195.001
+  name: Compromise Software Dependencies and Development Tools
+  tactic: Initial Access
+  approach: Compromises a model-serving package, agent framework or development dependency used by the AI application.
+  detect: Dependency, build and artifact-registry logs; runtime package and integrity monitoring
+- id: T1195.002
+  name: Compromise Software Supply Chain
+  tactic: Initial Access
+  approach: Tampers with a model artifact, container image, extension or update delivered to the AI application.
+  detect: Artifact-signature, image-admission and deployment logs for unapproved AI components
+- id: T1189
+  name: Drive-by Compromise
+  tactic: Initial Access
+  approach: Places attacker-controlled content on a site or document that an AI browsing agent retrieves, causing malicious
+    instructions or downloads.
+  detect: AI browser-agent, proxy and EDR logs for visits and downloads from untrusted content
+- id: T1659
+  name: Content Injection
+  tactic: Initial Access
+  approach: Injects hidden instructions into web pages, documents, tickets or messages that an AI agent later retrieves and
+    follows.
+  detect: Agent prompt-assembly, retrieval and tool-call logs showing untrusted content and changed instructions
+- id: T1567.004
+  name: Exfiltration Over Webhook
+  tactic: Exfiltration
+  approach: Sends retrieved private data from an AI agent or plug-in to an attacker-controlled webhook.
+  detect: Agent tool and proxy logs for outbound webhook calls containing retrieved content
+- id: T1213.005
+  name: Messaging Applications
+  tactic: Collection
+  approach: Reads Slack, Teams or other messages through an AI integration whose scopes expose more than the user needs.
+  detect: 'Messaging audit logs: unusual channel reads, searches and export activity by the AI integration'
+- id: T1565.003
+  name: Runtime Data Manipulation
+  tactic: Impact
+  approach: Alters prompts, retrieved context, policy decisions or tool arguments in memory so the AI application produces
+    unsafe actions.
+  detect: 'Application integrity and agent audit logs: changed policy data or tool arguments outside the deployment pipeline'
+- id: T1499.004
+  name: Application or System Exploitation
+  tactic: Impact
+  approach: Sends adversarial or malformed input that crashes, hangs or exhausts an AI model-serving application.
+  detect: 'Model-gateway and application logs: worker crashes, timeouts and abnormal request shapes'
+heal_tools:
+  OWASP LLM and GenAI guidance:
+    layer: app
+    url: https://owasp.org/www-project-top-10-for-large-language-model-applications/
+    note: guidance for prompt injection, excessive agency, sensitive-data exposure and supply-chain risk
+  NIST AI Risk Management Framework:
+    layer: process
+    url: https://www.nist.gov/itl/ai-risk-management-framework
+    note: govern, map, measure and manage practices for AI systems and their risks
+  Microsoft Entra Conditional Access:
+    layer: identity
+    url: https://learn.microsoft.com/en-us/entra/identity/conditional-access/overview
+    note: strong identity, managed-device and session controls for AI applications and connectors
+  Google Cloud Model Armor:
+    layer: app
+    url: https://cloud.google.com/security-command-center/docs/model-armor-overview
+    note: screens prompts and responses for injection, harmful content and sensitive-data exposure
+  Azure AI Content Safety:
+    layer: app
+    url: https://learn.microsoft.com/en-us/azure/ai-services/content-safety/overview
+    note: content filters and safety controls around AI application inputs and outputs
+  OpenTelemetry:
+    layer: app
+    url: https://opentelemetry.io/docs/
+    note: traces and logs for model calls, retrieval, tool use and backend actions
+  Sigstore policy-controller:
+    layer: supply-chain
+    url: https://docs.sigstore.dev/policy-controller/overview/
+    note: admits only signed and approved images and model-serving workloads
+  CISA secure AI guidance:
+    layer: process
+    url: https://www.cisa.gov/resources-tools/resources/guidelines-secure-ai-system-development
+    note: secure design, development, deployment and operation guidance for AI systems
+attack_tools:
+  garak:
+    tactic: Reconnaissance
+    techniques:
+    - T1059
+    - T1499.004
+    - T1190
+    - T1552.001
+    url: https://github.com/NVIDIA/garak
+  PyRIT:
+    tactic: Impact
+    techniques:
+    - T1659
+    - T1565.003
+    - T1189
+    - T1190
+    url: https://github.com/Azure/PyRIT
+  Counterfit:
+    tactic: Impact
+    techniques:
+    - T1499.004
+    - T1190
+    url: https://github.com/Azure/counterfit
+  promptfoo:
+    tactic: Reconnaissance
+    techniques:
+    - T1659
+    - T1059
+    - T1190
+    url: https://github.com/promptfoo/promptfoo
+  Giskard:
+    tactic: Reconnaissance
+    techniques:
+    - T1499.004
+    - T1190
+    - T1552.001
+    url: https://github.com/Giskard-AI/giskard
+  Adversarial Robustness Toolbox:
+    tactic: Impact
+    techniques:
+    - T1565.003
+    url: https://github.com/Trusted-AI/adversarial-robustness-toolbox
+  TextAttack:
+    tactic: Impact
+    techniques:
+    - T1565.003
+    url: https://github.com/QData/TextAttack
+  mitmproxy:
+    tactic: Collection
+    techniques:
+    - T1528
+    - T1530
+    url: https://github.com/mitmproxy/mitmproxy
+heal:
+  T1059:
+  - - OWASP LLM and GenAI guidance
+    - prevent
+    - approval
+    - remove command execution from agent tools; use typed, allow-listed actions
+  - - Google Cloud Model Armor
+    - prevent
+    - approval
+    - screen model output before any tool invocation
+  - - OpenTelemetry
+    - detect
+    - auto
+    - record every tool call, command argument and process launch
+  - - Microsoft Entra Conditional Access
+    - prevent
+    - approval
+    - restrict who can invoke high-impact agent tools
+  T1059.006:
+  - - OWASP LLM and GenAI guidance
+    - prevent
+    - approval
+    - run generated Python only in an isolated, network-restricted sandbox with approved packages
+  - - OpenTelemetry
+    - detect
+    - auto
+    - record Python process, package and filesystem activity
+  - - CISA secure AI guidance
+    - respond
+    - approval
+    - disable generated-code execution and preserve the prompt and tool trace
+  T1195.001:
+  - - Sigstore policy-controller
+    - prevent
+    - approval
+    - admit only signed and approved AI framework and dependency images
+  - - CISA secure AI guidance
+    - prevent
+    - approval
+    - pin dependencies, review maintainers and protect the build pipeline
+  - - OpenTelemetry
+    - detect
+    - auto
+    - alert on new packages or runtime behaviour after a dependency change
+  T1195.002:
+  - - Sigstore policy-controller
+    - prevent
+    - approval
+    - verify signatures and provenance for model-serving images, extensions and artifacts
+  - - CISA secure AI guidance
+    - prevent
+    - approval
+    - separate build and deployment duties and protect model artifact registries
+  - - OpenTelemetry
+    - detect
+    - auto
+    - alert when a deployment differs from the approved signed artifact
+  T1189:
+  - - OWASP LLM and GenAI guidance
+    - prevent
+    - approval
+    - treat retrieved pages as untrusted and isolate the browsing agent
+  - - Microsoft Entra Conditional Access
+    - prevent
+    - approval
+    - restrict browsing-agent sessions and downloads to approved users
+  - - OpenTelemetry
+    - detect
+    - auto
+    - record pages, downloads and tool calls made by the browsing agent
+  T1659:
+  - - Google Cloud Model Armor
+    - prevent
+    - approval
+    - screen retrieved and user content for instruction-like injection before prompt assembly
+  - - OWASP LLM and GenAI guidance
+    - prevent
+    - approval
+    - separate instructions from data and require user confirmation for high-impact tools
+  - - OpenTelemetry
+    - detect
+    - auto
+    - trace retrieved content, prompt changes and resulting tool calls
+  - - CISA secure AI guidance
+    - respond
+    - approval
+    - disable the affected retrieval source and remove poisoned content
+  T1567.004:
+  - - OWASP LLM and GenAI guidance
+    - prevent
+    - approval
+    - block unapproved webhook destinations and redact retrieved secrets from tool output
+  - - Google Cloud Model Armor
+    - prevent
+    - approval
+    - screen responses for sensitive data before external delivery
+  - - OpenTelemetry
+    - detect
+    - auto
+    - alert on outbound webhooks carrying retrieved content
+  - - CISA secure AI guidance
+    - respond
+    - approval
+    - disable the webhook tool and revoke credentials exposed in the request
+  T1213.005:
+  - - Microsoft Entra Conditional Access
+    - prevent
+    - approval
+    - use least-privilege, user-consented messaging scopes for AI integrations
+  - - OWASP LLM and GenAI guidance
+    - prevent
+    - approval
+    - restrict channel membership and retrieval scope for the AI app
+  - - OpenTelemetry
+    - detect
+    - auto
+    - alert on bulk channel reads, searches and exports
+  T1565.003:
+  - - CISA secure AI guidance
+    - prevent
+    - approval
+    - protect policy and prompt configuration with signed, reviewed deployment pipelines
+  - - Sigstore policy-controller
+    - prevent
+    - approval
+    - admit only signed workloads with the approved policy bundle
+  - - OpenTelemetry
+    - detect
+    - auto
+    - alert on runtime changes to prompts, policy data or tool arguments
+  T1499.004:
+  - - Google Cloud Model Armor
+    - prevent
+    - approval
+    - bound input size and reject malformed or adversarial request patterns
+  - - Azure AI Content Safety
+    - prevent
+    - approval
+    - apply request limits and safety filters before model invocation
+  - - OpenTelemetry
+    - detect
+    - auto
+    - alert on crashes, timeouts and resource exhaustion per request
+  - - CISA secure AI guidance
+    - respond
+    - approval
+    - rate-limit the caller and restart the affected serving instance

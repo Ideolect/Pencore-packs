@@ -1,0 +1,212 @@
+# Ideolect · Securenetes | securenetes-packs | SPDX-License-Identifier: Apache-2.0 | (c) 2026 Mahammadali Palsaniya (Ideolect)
+# Azure resource and management-plane attack paths. Every technique is checked against MITRE ATT&CK Enterprise v20.1.
+# Detection waits for the Azure collector; the heal controls are Azure and Microsoft Entra native controls.
+pack: cloud-azure
+domain: cloud-azure
+collector: the Azure collector (core T21)
+techniques:
+- id: T1578.001
+  name: Create Snapshot
+  tactic: Exfiltration
+  approach: Copies a managed disk to a snapshot and shares or exports it to read company data outside the subscription.
+  detect: 'Azure Activity Log: snapshot writes, snapshot exports and changes to snapshot access or sharing'
+- id: T1578.002
+  name: Create Cloud Instance
+  tactic: Defense Evasion
+  approach: Starts an attacker-controlled VM or a VM in an unused subscription path to run tools away from watched workloads.
+  detect: 'Azure Activity Log: Microsoft.Compute/virtualMachines/write and public IP creation'
+- id: T1578.003
+  name: Delete Cloud Instance
+  tactic: Impact
+  approach: Deletes virtual machines and their disks to interrupt service or remove evidence.
+  detect: 'Azure Activity Log: VM and disk deletes, plus Azure Resource Health events'
+- id: T1578.004
+  name: Revert Cloud Instance
+  tactic: Defense Evasion
+  approach: Restores a VM or disk to an earlier snapshot to undo a security fix or reintroduce an old foothold.
+  detect: 'Azure Activity Log: disk restore, VM redeploy and snapshot-to-disk operations'
+- id: T1578.005
+  name: Modify Cloud Compute Configurations
+  tactic: Defense Evasion
+  approach: Changes VM extensions, boot diagnostics, serial-console access or disk settings to weaken monitoring or execute
+    code.
+  detect: 'Azure Activity Log: VM extension writes, disk updates and diagnostic setting changes'
+- id: T1651
+  name: Cloud Administration Command
+  tactic: Execution
+  approach: Uses Azure Run Command, VM extensions or serial-console access to execute commands inside managed VMs.
+  detect: 'Azure Activity Log: Run Command and extension operations; guest logs from the target VM'
+- id: T1059.009
+  name: Cloud API
+  tactic: Execution
+  approach: Drives the Azure Resource Manager API with stolen credentials or a managed identity to create, change or delete
+    resources.
+  detect: Azure Activity Log and Microsoft Entra service-principal sign-in logs
+- id: T1535
+  name: Unused/Unsupported Cloud Regions
+  tactic: Defense Evasion
+  approach: Creates resources in a region the company does not monitor or allow, hiding them from normal review.
+  detect: Azure Activity Log across every subscription; Azure Policy location-compliance results
+heal_tools:
+  Azure Policy:
+    layer: cloud
+    url: https://learn.microsoft.com/en-us/azure/governance/policy/overview
+    note: subscription and management-group guardrails for locations, sharing, encryption and resource configuration
+  Azure RBAC and PIM:
+    layer: identity
+    url: https://learn.microsoft.com/en-us/azure/role-based-access-control/overview
+    note: least-privilege role assignments and time-bound privileged activation instead of standing owner rights
+  Microsoft Entra Conditional Access:
+    layer: identity
+    url: https://learn.microsoft.com/en-us/entra/identity/conditional-access/overview
+    note: phishing-resistant authentication, number matching and session controls for users and administrators
+  Microsoft Entra ID Governance:
+    layer: identity
+    url: https://learn.microsoft.com/en-us/entra/id-governance/identity-governance-overview
+    note: access reviews, entitlement management and lifecycle controls for users, guests and service principals
+  Microsoft Defender for Cloud:
+    layer: cloud
+    url: https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-cloud-introduction
+    note: workload alerts and posture findings across subscriptions, VMs, storage and identities
+  Azure Activity Log:
+    layer: cloud
+    url: https://learn.microsoft.com/en-us/azure/azure-monitor/essentials/activity-log
+    note: control-plane audit records for resource writes, deletes, role changes and Run Command
+  Microsoft Sentinel:
+    layer: cloud
+    url: https://learn.microsoft.com/en-us/azure/sentinel/overview
+    note: correlation, alerting and approved response playbooks over Azure and Entra telemetry
+  Azure Backup:
+    layer: cloud
+    url: https://learn.microsoft.com/en-us/azure/backup/backup-overview
+    note: isolated recovery points and restore workflows for VMs and disks after destructive change
+  Microsoft Entra audit logs:
+    layer: identity
+    url: https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-audit-logs
+    note: audit records for directory, role, group and service-principal changes
+attack_tools:
+  MicroBurst:
+    tactic: Execution
+    techniques:
+    - T1059.009
+    - T1578.001
+    - T1578.002
+    - T1535
+    url: https://github.com/NetSPI/MicroBurst
+heal:
+  T1578.001:
+  - - Azure Policy
+    - prevent
+    - approval
+    - deny public or anonymous snapshot access and require encryption for snapshots and disks
+  - - Microsoft Defender for Cloud
+    - detect
+    - auto
+    - alert on snapshots exported or shared outside the approved tenant
+  - - Azure Activity Log
+    - detect
+    - auto
+    - record snapshot create, export and access-policy changes
+  - - Microsoft Sentinel
+    - respond
+    - approval
+    - disable public snapshot access and preserve the exported-access evidence
+  T1578.002:
+  - - Azure Policy
+    - prevent
+    - approval
+    - allow VM sizes, images and regions only from the approved list; deny public IPs by default
+  - - Microsoft Defender for Cloud
+    - detect
+    - auto
+    - alert on unfamiliar VM images, regions and outbound command-and-control behaviour
+  - - Microsoft Sentinel
+    - respond
+    - approval
+    - isolate the unauthorized VM and stop it after owner confirmation
+  T1578.003:
+  - - Azure RBAC and PIM
+    - prevent
+    - approval
+    - remove standing VM and disk delete rights; use resource locks for critical workloads
+  - - Azure Activity Log
+    - detect
+    - auto
+    - alert on VM, disk and resource-group delete operations
+  - - Azure Backup
+    - respond
+    - approval
+    - restore deleted VMs and disks from the approved recovery point
+  - - Microsoft Sentinel
+    - respond
+    - approval
+    - open an incident and revoke sessions used for the deletion
+  T1578.004:
+  - - Azure RBAC and PIM
+    - prevent
+    - approval
+    - restrict restore, redeploy and disk-write rights to the recovery role
+  - - Azure Activity Log
+    - detect
+    - auto
+    - alert when a disk is restored or a VM is redeployed from a snapshot
+  - - Microsoft Sentinel
+    - respond
+    - approval
+    - isolate the reverted VM and reapply the approved hardened configuration
+  T1578.005:
+  - - Azure Policy
+    - prevent
+    - approval
+    - deny unapproved VM extensions, unmanaged boot diagnostics and public management paths
+  - - Azure Activity Log
+    - detect
+    - auto
+    - alert on extension writes, disk updates and diagnostic-setting changes
+  - - Microsoft Sentinel
+    - respond
+    - approval
+    - remove the unapproved extension and restore the VM configuration
+  T1651:
+  - - Azure RBAC and PIM
+    - prevent
+    - approval
+    - require eligible, approved activation for Run Command and serial-console rights
+  - - Azure Activity Log
+    - detect
+    - auto
+    - alert on Run Command and extension execution by a non-admin identity
+  - - Microsoft Sentinel
+    - respond
+    - approval
+    - disable the affected managed identity and isolate the target VM
+  T1059.009:
+  - - Azure RBAC and PIM
+    - prevent
+    - approval
+    - grant managed identities only the resource actions they need
+  - - Azure Policy
+    - prevent
+    - approval
+    - deny resource types and actions that the workload does not use
+  - - Azure Activity Log
+    - detect
+    - auto
+    - alert on unusual Resource Manager writes by a service principal
+  - - Microsoft Sentinel
+    - respond
+    - approval
+    - revoke the service-principal credentials and block its sign-in
+  T1535:
+  - - Azure Policy
+    - prevent
+    - approval
+    - allow deployments only in the approved Azure regions
+  - - Azure Activity Log
+    - detect
+    - auto
+    - alert on resource writes outside the approved region set
+  - - Microsoft Sentinel
+    - respond
+    - approval
+    - stop and remove the unapproved regional deployment after confirmation
