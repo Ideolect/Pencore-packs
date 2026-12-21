@@ -1,0 +1,380 @@
+# Ideolect · Securenetes | securenetes-packs | SPDX-License-Identifier: Apache-2.0 | (c) 2026 Mahammadali Palsaniya (Ideolect)
+pack: email-phishing
+domain: email-phishing
+collector: the email and SaaS identity collector (core N5; Microsoft 365 and Google Workspace audit logs)
+techniques:
+- id: T1566.001
+  name: Spearphishing Attachment
+  tactic: Initial Access
+  approach: Sends a targeted email with a malicious or deceptive attachment that runs code or harvests credentials when opened.
+  detect: Mail-flow and attachment detonation logs; EDR alerts on processes launched by a mail client
+- id: T1566.002
+  name: Spearphishing Link
+  tactic: Initial Access
+  approach: Sends a targeted link to a credential-harvesting page, malicious download or OAuth consent prompt.
+  detect: Secure email gateway URL rewrites and click logs; identity sign-ins from the clicked destination
+- id: T1566.003
+  name: Spearphishing via Service
+  tactic: Initial Access
+  approach: Uses LinkedIn, a file-sharing service or another trusted messaging service to deliver a phishing message.
+  detect: SaaS audit logs and user reports; identity-provider sign-ins after external-service messages
+- id: T1566.004
+  name: Spearphishing Voice
+  tactic: Initial Access
+  approach: Calls a targeted person while impersonating IT, an executive or a supplier to obtain a code, password or payment
+    action.
+  detect: Help-desk verification records, telephony logs and identity events around the call
+- id: T1598.002
+  name: Spearphishing Attachment
+  tactic: Reconnaissance
+  approach: Sends a crafted attachment to learn whether a recipient opens it and what client, environment or data is exposed.
+  detect: Mail-flow telemetry and attachment sandbox results
+- id: T1598.003
+  name: Spearphishing Link
+  tactic: Reconnaissance
+  approach: Sends a tracking or credential-capture link to identify reachable users and their browser or session details.
+  detect: Secure email gateway click logs and web proxy records
+- id: T1204.001
+  name: Malicious Link
+  tactic: Execution
+  approach: Relies on a user clicking a link that opens a malicious application, document, script or consent flow.
+  detect: Browser, proxy and EDR telemetry tied to the user click and the resulting process
+- id: T1204.004
+  name: Malicious Copy and Paste
+  tactic: Execution
+  approach: Tricks a user into pasting a command or script copied from a page or email into a terminal or run dialog.
+  detect: EDR command-line telemetry; browser clipboard and download events
+- id: T1657
+  name: Financial Theft
+  tactic: Impact
+  approach: Uses business-email compromise to redirect an invoice, payroll or urgent payment to attacker-controlled accounts.
+  detect: Mail-flow and audit logs for payment-topic changes, forwarding rules and lookalike sender domains
+- id: T1114
+  name: Email Collection
+  tactic: Collection
+  approach: Reads a compromised mailbox to collect confidential conversations, contacts and financial information.
+  detect: 'Microsoft 365 or Google Workspace mailbox audit logs: unusual searches, reads and exports'
+- id: T1114.003
+  name: Email Forwarding Rule
+  tactic: Collection
+  approach: Creates a hidden inbox or forwarding rule that copies selected mail to an external address.
+  detect: 'Exchange and Google Workspace audit logs: New-InboxRule, Set-InboxRule and forwarding setting changes'
+- id: T1098.002
+  name: Additional Email Delegate Permissions
+  tactic: Persistence
+  approach: Adds mailbox delegate, send-as or full-access permission so another account can read and send mail.
+  detect: 'Exchange and Google Workspace admin audit logs: mailbox permission and delegate changes'
+- id: T1070.008
+  name: Clear Mailbox Data
+  tactic: Defense Evasion
+  approach: Deletes messages, purges folders or removes sent items to hide phishing, replies or payment instructions.
+  detect: 'Mailbox audit logs: bulk deletes, purge operations and deleted-items activity'
+- id: T1534
+  name: Internal Spearphishing
+  tactic: Lateral Movement
+  approach: Uses a compromised mailbox to send trusted phishing messages to colleagues, suppliers and customers.
+  detect: Mail-flow anomalies from an internal sender; recipient clicks and new-mailbox sign-in context
+- id: T1583.001
+  name: Domains
+  tactic: Resource Development
+  approach: Registers lookalike or typo-squatted domains to host phishing pages and send convincing email.
+  detect: Domain monitoring, DMARC aggregate reports and mail-flow sender-domain analysis
+- id: T1589.002
+  name: Email Addresses
+  tactic: Reconnaissance
+  approach: Collects employee and supplier addresses to target phishing and business-email compromise.
+  detect: Web and directory exposure review; mail-flow targeting patterns
+heal_tools:
+  DMARC, SPF and DKIM:
+    layer: email
+    url: https://www.cisa.gov/resources-tools/resources/email-security
+    note: domain authentication with DMARC enforcement at p=reject, aligned SPF and DKIM
+  Microsoft 365 anti-phishing policy:
+    layer: email
+    url: https://learn.microsoft.com/en-us/defender-office-365/anti-phishing-policies-about
+    note: impersonation protection, spoof intelligence, mailbox intelligence and user/domain controls
+  Microsoft Defender for Office 365:
+    layer: email
+    url: https://learn.microsoft.com/en-us/defender-office-365/mdo-about
+    note: Safe Links, Safe Attachments, detonation and phishing investigation
+  Google Workspace Gmail safety:
+    layer: email
+    url: https://support.google.com/a/answer/9981691
+    note: spam, phishing, malware, attachment and link protections
+  Exchange transport and mailbox rules:
+    layer: email
+    url: https://learn.microsoft.com/en-us/exchange/security-and-compliance/mail-flow-rules/mail-flow-rules
+    note: mail-flow controls, external tagging, forwarding restrictions and mailbox rule visibility
+  Microsoft Purview audit:
+    layer: email
+    url: https://learn.microsoft.com/en-us/purview/audit-solutions-overview
+    note: search and alert on mailbox, sign-in, admin and message-trace events
+  Security awareness and phishing reporting:
+    layer: email
+    url: https://www.cisa.gov/secure-our-world/recognize-and-report-phishing
+    note: short reporting paths and targeted practice for suspicious messages and payment changes
+  Payment callback verification:
+    layer: email
+    url: https://www.cisa.gov/news-events/news/avoiding-social-engineering-and-phishing-attacks
+    note: out-of-band verification of bank-detail, invoice and payroll changes with a known contact
+  Microsoft Entra Conditional Access:
+    layer: identity
+    url: https://learn.microsoft.com/en-us/entra/identity/conditional-access/overview
+    note: strong authentication and compliant-device controls for mailbox and SaaS sessions
+attack_tools:
+  GoPhish:
+    tactic: Initial Access
+    techniques:
+    - T1566.001
+    - T1566.002
+    - T1598.003
+    - T1204.001
+    url: https://github.com/gophish/gophish
+  Modlishka:
+    tactic: Credential Access
+    techniques:
+    - T1566.002
+    url: https://github.com/drk1wi/Modlishka
+  EvilGinx:
+    tactic: Credential Access
+    techniques:
+    - T1566.002
+    url: https://github.com/kgretzky/evilginx2
+  CredSniper:
+    tactic: Credential Access
+    techniques:
+    - T1566.002
+    url: https://github.com/ustayready/CredSniper
+  Ruler:
+    tactic: Collection
+    techniques:
+    - T1114.003
+    - T1098.002
+    - T1534
+    url: https://github.com/sensepost/ruler
+  o365recon:
+    tactic: Discovery
+    techniques:
+    - T1114
+    url: https://github.com/nyxgeek/o365recon
+heal:
+  T1566.001:
+  - - Microsoft Defender for Office 365
+    - prevent
+    - approval
+    - detonate attachments and block unsafe file types before delivery
+  - - Google Workspace Gmail safety
+    - prevent
+    - approval
+    - enable attachment protection and enhanced pre-delivery message scanning
+  - - DMARC, SPF and DKIM
+    - prevent
+    - approval
+    - reject unauthenticated mail using the company domain and monitor third-party senders
+  - - Microsoft Purview audit
+    - detect
+    - auto
+    - alert on attachment detonation verdicts and post-delivery malware
+  T1566.002:
+  - - Microsoft Defender for Office 365
+    - prevent
+    - approval
+    - rewrite and check links at click time; block newly registered lookalike domains
+  - - Google Workspace Gmail safety
+    - prevent
+    - approval
+    - enable link protection and warnings for external or suspicious destinations
+  - - Microsoft 365 anti-phishing policy
+    - prevent
+    - approval
+    - enable user and domain impersonation protection
+  - - Microsoft Purview audit
+    - detect
+    - auto
+    - correlate clicked links with subsequent risky sign-ins
+  T1566.003:
+  - - Security awareness and phishing reporting
+    - prevent
+    - approval
+    - teach staff to report external-service lures and verify requests in a second channel
+  - - Microsoft Entra Conditional Access
+    - prevent
+    - approval
+    - require compliant devices and strong authentication for SaaS sessions after external messages
+  - - Microsoft Purview audit
+    - detect
+    - auto
+    - alert on SaaS messages followed by unusual sign-ins
+  T1566.004:
+  - - Security awareness and phishing reporting
+    - prevent
+    - approval
+    - train help desk and finance staff to verify callers through a known number
+  - - Payment callback verification
+    - prevent
+    - approval
+    - require callback verification before acting on a voice request
+  - - Microsoft Purview audit
+    - detect
+    - auto
+    - correlate help-desk calls with MFA resets and payment-related mailbox activity
+  T1598.002:
+  - - Microsoft Defender for Office 365
+    - prevent
+    - approval
+    - detonate reconnaissance attachments and block active content
+  - - Microsoft Purview audit
+    - detect
+    - auto
+    - record external attachment campaigns and recipient interaction
+  - - Security awareness and phishing reporting
+    - prevent
+    - approval
+    - give recipients a one-click report path
+  T1598.003:
+  - - Microsoft Defender for Office 365
+    - prevent
+    - approval
+    - inspect tracking links at click time and warn on credential collection
+  - - Microsoft Purview audit
+    - detect
+    - auto
+    - record clicked reconnaissance links and new sign-in destinations
+  - - Security awareness and phishing reporting
+    - prevent
+    - approval
+    - teach staff to report credential prompts reached from email
+  T1204.001:
+  - - Microsoft Defender for Office 365
+    - prevent
+    - approval
+    - block malicious link destinations before and after delivery
+  - - Microsoft Entra Conditional Access
+    - prevent
+    - approval
+    - block or challenge sessions started by risky link clicks
+  - - Microsoft Purview audit
+    - detect
+    - auto
+    - correlate link clicks with identity and endpoint alerts
+  T1204.004:
+  - - Security awareness and phishing reporting
+    - prevent
+    - approval
+    - teach users never to paste commands supplied by a web page or message
+  - - Microsoft Purview audit
+    - detect
+    - auto
+    - record pasted command-line execution through endpoint telemetry
+  - - Microsoft Defender for Office 365
+    - detect
+    - auto
+    - alert on messages containing suspicious copy-and-paste instructions
+  T1657:
+  - - Payment callback verification
+    - prevent
+    - approval
+    - require out-of-band confirmation for bank-detail, invoice and payroll changes
+  - - Microsoft 365 anti-phishing policy
+    - prevent
+    - approval
+    - protect executive, finance and supplier impersonation targets
+  - - DMARC, SPF and DKIM
+    - prevent
+    - approval
+    - reject direct-domain spoofing and flag lookalike sender domains
+  - - Microsoft Purview audit
+    - detect
+    - auto
+    - alert on forwarding rules and payment-topic changes in finance mailboxes
+  T1114:
+  - - Microsoft Entra Conditional Access
+    - prevent
+    - approval
+    - require compliant devices and strong authentication before mailbox access
+  - - Microsoft Purview audit
+    - detect
+    - auto
+    - alert on unusual mailbox searches, reads and exports
+  - - Google Workspace Gmail safety
+    - prevent
+    - approval
+    - restrict third-party mailbox access and require approved OAuth apps
+  T1114.003:
+  - - Exchange transport and mailbox rules
+    - prevent
+    - approval
+    - disable automatic external forwarding and restrict inbox-rule creation
+  - - Microsoft Purview audit
+    - detect
+    - auto
+    - alert on new or changed forwarding and inbox rules
+  - - Google Workspace Gmail safety
+    - prevent
+    - approval
+    - disable automatic forwarding to unapproved external addresses
+  T1098.002:
+  - - Exchange transport and mailbox rules
+    - prevent
+    - approval
+    - restrict mailbox delegate, send-as and full-access grants
+  - - Microsoft Purview audit
+    - detect
+    - auto
+    - alert on mailbox permission and delegate changes
+  - - Microsoft Entra Conditional Access
+    - prevent
+    - approval
+    - require privileged access controls for mailbox administration
+  T1070.008:
+  - - Microsoft Purview audit
+    - prevent
+    - approval
+    - retain audit records and mailbox content under retention policy
+  - - Exchange transport and mailbox rules
+    - prevent
+    - approval
+    - restrict purge and hard-delete permissions
+  - - Microsoft Purview audit
+    - detect
+    - auto
+    - alert on bulk delete, purge and deleted-items access
+  T1534:
+  - - Microsoft 365 anti-phishing policy
+    - prevent
+    - approval
+    - apply impersonation and spoof controls to internal lookalikes and compromised accounts
+  - - Microsoft Purview audit
+    - detect
+    - auto
+    - alert on unusual internal send volume and recipients
+  - - Security awareness and phishing reporting
+    - prevent
+    - approval
+    - teach staff to verify unusual internal requests in a second channel
+  T1583.001:
+  - - DMARC, SPF and DKIM
+    - prevent
+    - approval
+    - publish DMARC p=reject so lookalike and unauthenticated mail is visible in reports
+  - - Microsoft Defender for Office 365
+    - prevent
+    - approval
+    - block newly registered and lookalike domains in mail flow
+  - - Microsoft Purview audit
+    - detect
+    - auto
+    - review DMARC aggregate reports and lookalike-domain mail
+  T1589.002:
+  - - Security awareness and phishing reporting
+    - prevent
+    - approval
+    - limit public address lists and give staff a reporting route for targeted mail
+  - - Microsoft Purview audit
+    - detect
+    - auto
+    - correlate external address harvesting with later phishing campaigns
+  - - DMARC, SPF and DKIM
+    - prevent
+    - approval
+    - protect the domain while public address exposure is reduced
