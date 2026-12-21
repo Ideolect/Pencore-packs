@@ -1,0 +1,176 @@
+# Ideolect · Securenetes | securenetes-packs | SPDX-License-Identifier: Apache-2.0 | (c) 2026 Mahammadali Palsaniya (Ideolect)
+# Google Cloud attack paths across IAM, managed services, storage and discovery.
+# Every technique is checked against MITRE ATT&CK Enterprise v20.1. Detection waits for the GCP collector.
+pack: cloud-gcp
+domain: cloud-gcp
+collector: the GCP collector (core T20)
+techniques:
+- id: T1648
+  name: Serverless Execution
+  tactic: Execution
+  approach: Deploys or invokes a Cloud Function, Cloud Run service or App Engine version to execute attacker-controlled code.
+  detect: 'GCP Cloud Audit Logs: function and Cloud Run deployments; Cloud Logging invocation records'
+- id: T1580
+  name: Cloud Infrastructure Discovery
+  tactic: Discovery
+  approach: Enumerates projects, instances, networks, firewalls and service accounts to map the cloud estate.
+  detect: 'GCP Cloud Audit Logs: high-volume list and get calls across services'
+- id: T1526
+  name: Cloud Service Discovery
+  tactic: Discovery
+  approach: Lists enabled APIs and managed services to locate storage, secrets, databases and administration services.
+  detect: 'GCP Cloud Audit Logs: Service Usage and service-specific list operations'
+- id: T1538
+  name: Cloud Service Dashboard
+  tactic: Discovery
+  approach: Uses the Google Cloud console and dashboards to inspect resources and security settings with a stolen session.
+  detect: Google Workspace login and GCP console audit events for unusual sessions
+- id: T1619
+  name: Cloud Storage Object Discovery
+  tactic: Discovery
+  approach: Lists buckets and objects, then reads names and metadata to find backups, exports and secrets.
+  detect: 'GCP Cloud Storage audit logs: bucket and object list operations'
+- id: T1555.006
+  name: Cloud Secrets Management Stores
+  tactic: Credential Access
+  approach: Reads Secret Manager secrets or accesses mounted secrets when a workload identity has excessive permissions.
+  detect: 'GCP Cloud Audit Logs: Secret Manager access and secret version reads'
+heal_tools:
+  Google Cloud Organization Policy:
+    layer: cloud
+    url: https://cloud.google.com/resource-manager/docs/organization-policy/overview
+    note: organization, folder and project constraints for regions, sharing, service accounts and resource configuration
+  Google Cloud IAM:
+    layer: identity
+    url: https://cloud.google.com/iam/docs/overview
+    note: least-privilege roles, workload identity and service-account controls
+  VPC Service Controls:
+    layer: cloud
+    url: https://cloud.google.com/vpc-service-controls/docs/overview
+    note: service perimeters that limit data movement to approved projects and identities
+  Security Command Center:
+    layer: cloud
+    url: https://cloud.google.com/security-command-center/docs/concepts-security-command-center-overview
+    note: asset, threat and posture findings across Google Cloud projects
+  Cloud Audit Logs:
+    layer: cloud
+    url: https://cloud.google.com/logging/docs/audit
+    note: admin activity and data-access records across Google Cloud services
+  Google Cloud Backup and DR:
+    layer: cloud
+    url: https://cloud.google.com/backup-disaster-recovery/docs/concepts/backup-dr
+    note: protected backup and recovery for critical cloud workloads
+attack_tools:
+  GCPBucketBrute:
+    tactic: Discovery
+    techniques:
+    - T1530
+    - T1619
+    url: https://github.com/RhinoSecurityLabs/GCPBucketBrute
+  gcploit:
+    tactic: Privilege Escalation
+    techniques:
+    - T1648
+    url: https://github.com/dxa4481/gcploit
+  gcp_scanner:
+    tactic: Discovery
+    techniques:
+    - T1580
+    - T1526
+    - T1530
+    url: https://github.com/google/gcp_scanner
+  ScoutSuite:
+    tactic: Discovery
+    techniques:
+    - T1580
+    - T1526
+    url: https://github.com/nccgroup/ScoutSuite
+  GCP IAM Privilege Escalation:
+    tactic: Privilege Escalation
+    techniques:
+    - T1078.004
+    - T1098.003
+    url: https://github.com/RhinoSecurityLabs/GCP-IAM-Privilege-Escalation
+heal:
+  T1648:
+  - - Google Cloud Organization Policy
+    - prevent
+    - approval
+    - allow only approved function and Cloud Run deployment identities and ingress
+  - - Google Cloud IAM
+    - prevent
+    - approval
+    - separate deployer and runtime service accounts and remove broad runtime roles
+  - - Cloud Audit Logs
+    - detect
+    - auto
+    - alert on new functions, services and public invoker bindings
+  - - Security Command Center
+    - detect
+    - auto
+    - detect unexpected outbound connections from serverless workloads
+  T1580:
+  - - Google Cloud IAM
+    - prevent
+    - approval
+    - remove broad read-only discovery roles from workloads and external identities
+  - - Cloud Audit Logs
+    - detect
+    - auto
+    - alert on high-volume inventory and network-configuration reads
+  - - Security Command Center
+    - detect
+    - auto
+    - correlate enumeration with later privilege or data-access attempts
+  T1526:
+  - - Google Cloud IAM
+    - prevent
+    - approval
+    - restrict serviceusage and resource-manager read rights to administration roles
+  - - Cloud Audit Logs
+    - detect
+    - auto
+    - alert on broad service and API enumeration
+  - - Security Command Center
+    - detect
+    - auto
+    - correlate service discovery with later secret or storage access
+  T1538:
+  - - Google Cloud IAM
+    - prevent
+    - approval
+    - require phishing-resistant MFA and context-aware access for console sessions
+  - - Cloud Audit Logs
+    - detect
+    - auto
+    - alert on console sessions from unfamiliar locations or devices
+  - - Security Command Center
+    - detect
+    - auto
+    - correlate risky console sessions with privileged operations
+  T1619:
+  - - Google Cloud IAM
+    - prevent
+    - approval
+    - remove broad storage list and get rights; use separate data-access roles
+  - - VPC Service Controls
+    - prevent
+    - approval
+    - restrict storage access to approved networks and projects
+  - - Cloud Audit Logs
+    - detect
+    - auto
+    - alert on high-volume bucket and object listing
+  T1555.006:
+  - - Google Cloud IAM
+    - prevent
+    - approval
+    - grant Secret Manager access per secret to the runtime identity only
+  - - VPC Service Controls
+    - prevent
+    - approval
+    - keep secret access inside the approved service perimeter
+  - - Cloud Audit Logs
+    - detect
+    - auto
+    - alert on secret version access outside the normal workload pattern
