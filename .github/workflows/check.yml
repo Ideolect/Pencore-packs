@@ -1,4 +1,4 @@
-# Ideolect · Securenetes | securenetes-packs | SPDX-License-Identifier: Apache-2.0 | (c) 2026 Mahammadali Palsaniya (Ideolect)
+# Ideolect · Pencore | pencore-packs | SPDX-License-Identifier: Apache-2.0 | (c) 2026 Mahammadali Palsaniya (Ideolect)
 name: check
 on:
   push:
@@ -24,7 +24,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
         with:
-          repository: Ideolect/Securenetes
+          repository: Ideolect/Pencore
           ref: main
           path: core
           persist-credentials: false
@@ -33,8 +33,8 @@ jobs:
           go-version-file: core/go.mod
           cache: false
       - name: build the core
-        run: cd core && CGO_ENABLED=0 GOTOOLCHAIN=local go build -trimpath -o "$RUNNER_TEMP/securenetes" ./cmd/securenetes
+        run: cd core && CGO_ENABLED=0 GOTOOLCHAIN=local go build -trimpath -o "$RUNNER_TEMP/pencore" ./cmd/pencore
       - name: adapter packs load through the core's catalogue gate
-        run: SECURENETES_SCANNERS="$PWD/adapters" "$RUNNER_TEMP/securenetes" catalogue
+        run: PENCORE_SCANNERS="$PWD/adapters" "$RUNNER_TEMP/pencore" catalogue
       - name: intel packs load through the core
-        run: SECURENETES_CATALOG="$PWD/intel" "$RUNNER_TEMP/securenetes" intel --tools > /dev/null
+        run: PENCORE_CATALOG="$PWD/intel" "$RUNNER_TEMP/pencore" intel --tools > /dev/null

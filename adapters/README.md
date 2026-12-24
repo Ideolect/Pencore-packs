@@ -1,4 +1,4 @@
-<!-- Ideolect · Securenetes | securenetes-packs | SPDX-License-Identifier: Apache-2.0 | (c) 2026 Mahammadali Palsaniya (Ideolect) -->
+<!-- Ideolect · Pencore | pencore-packs | SPDX-License-Identifier: Apache-2.0 | (c) 2026 Mahammadali Palsaniya (Ideolect) -->
 # Adapter packs
 
 One folder per domain (the core's scanner domains: `web`, `code`, `deps`, `kubernetes`, `cicd`, `cloud`, `identity`,
@@ -6,4 +6,4 @@ One folder per domain (the core's scanner domains: `web`, `code`, `deps`, `kuber
 `supply-chain`). Each file starts with `scanners:` and lists entries in the core's catalogue format.
 
 ---
-<sub>Ideolect · Securenetes</sub>
+<sub>Ideolect · Pencore</sub>
