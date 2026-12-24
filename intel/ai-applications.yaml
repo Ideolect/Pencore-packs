@@ -1,4 +1,4 @@
-# Ideolect · Securenetes | securenetes-packs | SPDX-License-Identifier: Apache-2.0 | (c) 2026 Mahammadali Palsaniya (Ideolect)
+# Ideolect · Pencore | pencore-packs | SPDX-License-Identifier: Apache-2.0 | (c) 2026 Mahammadali Palsaniya (Ideolect)
 pack: ai-applications
 domain: ai-applications
 collector: the AI application and model-gateway collector (application audit logs, prompt/response security logs, SaaS identity

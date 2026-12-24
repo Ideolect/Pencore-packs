@@ -1,4 +1,4 @@
-# Ideolect · Securenetes | securenetes-packs | SPDX-License-Identifier: Apache-2.0 | (c) 2026 Mahammadali Palsaniya (Ideolect)
+# Ideolect · Pencore | pencore-packs | SPDX-License-Identifier: Apache-2.0 | (c) 2026 Mahammadali Palsaniya (Ideolect)
 # Active Directory identity attack paths: Kerberos, AD CS, delegation, replication and Group Policy.
 # Every technique is checked against MITRE ATT&CK Enterprise v20.1.
 # Host persistence and local host controls are intentionally excluded for the Windows host pack.

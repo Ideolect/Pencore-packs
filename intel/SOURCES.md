@@ -1,4 +1,4 @@
-<!-- Ideolect · Securenetes | securenetes-packs | SPDX-License-Identifier: Apache-2.0 | (c) 2026 Mahammadali Palsaniya (Ideolect) -->
+<!-- Ideolect · Pencore | pencore-packs | SPDX-License-Identifier: Apache-2.0 | (c) 2026 Mahammadali Palsaniya (Ideolect) -->
 # Sources
 
 ## ATT&CK Enterprise
@@ -59,4 +59,4 @@ Logs, identity-provider sign-in logs, Windows Security events, mailbox audit log
 claim that a collector already reads it. The `collector:` line on each pack states what remains needed.
 
 ---
-<sub>Ideolect · Securenetes</sub>
+<sub>Ideolect · Pencore</sub>

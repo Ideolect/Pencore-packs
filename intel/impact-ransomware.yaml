@@ -1,4 +1,4 @@
-# Ideolect · Securenetes | securenetes-packs | SPDX-License-Identifier: Apache-2.0 | (c) 2026 Mahammadali Palsaniya (Ideolect)
+# Ideolect · Pencore | pencore-packs | SPDX-License-Identifier: Apache-2.0 | (c) 2026 Mahammadali Palsaniya (Ideolect)
 # Ransomware-style impact: collection and staging, exfiltration before encryption, service stop,
 # recovery inhibition and destructive impact. Every technique is checked against ATT&CK Enterprise v20.1.
 pack: impact-ransomware

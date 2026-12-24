@@ -1,4 +1,4 @@
-# Ideolect · Securenetes | securenetes-packs | SPDX-License-Identifier: Apache-2.0 | (c) 2026 Mahammadali Palsaniya (Ideolect)
+# Ideolect · Pencore | pencore-packs | SPDX-License-Identifier: Apache-2.0 | (c) 2026 Mahammadali Palsaniya (Ideolect)
 # Identity-provider and SaaS attack paths for Entra ID, Okta, Google Workspace, Microsoft 365 and GitHub.
 # Every technique is checked against MITRE ATT&CK Enterprise v20.1. Detection waits for the identity collector.
 pack: identity-saas

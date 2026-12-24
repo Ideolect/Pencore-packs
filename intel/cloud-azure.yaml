@@ -1,4 +1,4 @@
-# Ideolect · Securenetes | securenetes-packs | SPDX-License-Identifier: Apache-2.0 | (c) 2026 Mahammadali Palsaniya (Ideolect)
+# Ideolect · Pencore | pencore-packs | SPDX-License-Identifier: Apache-2.0 | (c) 2026 Mahammadali Palsaniya (Ideolect)
 # Azure resource and management-plane attack paths. Every technique is checked against MITRE ATT&CK Enterprise v20.1.
 # Detection waits for the Azure collector; the heal controls are Azure and Microsoft Entra native controls.
 pack: cloud-azure
