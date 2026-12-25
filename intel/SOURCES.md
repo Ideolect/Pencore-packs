@@ -60,3 +60,17 @@ claim that a collector already reads it. The `collector:` line on each pack stat
 
 ---
 <sub>Ideolect · Pencore</sub>
+## Signed packs
+
+Every `*.yaml` in this folder has a detached Ed25519 sidecar (`<file>.yaml.sig`, for example
+`cloud-gcp.yaml.sig`). The sidecar is itself a small YAML document with the Ideolect mark: it records the
+signed file's name, byte count and SHA-256, the key id and the signature. The signed bytes are the YAML
+encoding of those fields (the mark comment is not signed). The core checks the sidecar before it loads the
+pack; an unsigned, edited, renamed or unknown-key pack is refused before any command runs. The sidecar is a
+signature, not a pack: the loader's `*.yaml` glob never matches `*.yaml.sig`.
+
+The private key belongs to the founder's signing ceremony. The sidecars committed here are made with the
+public **test** key kept in the core repository's `internal/pack/testdata/`, so the check can be exercised end
+to end in a development build; a release build trusts only the founder's compiled-in key and refuses them.
+Real signatures are made with the core's `pencore packs sign PACK.yaml --key SEED.b64` once that key exists.
+The signer lives in the core (`internal/pack/verify.go`), not here: this repository stays YAML only.
